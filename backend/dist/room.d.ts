@@ -1,4 +1,5 @@
 import { User } from "./user";
+import { MessageType } from "./messageType";
 export declare class Room {
     id: string;
     users: Map<string, User>;
@@ -7,6 +8,6 @@ export declare class Room {
     addUser(user: User): void;
     removeUser(user: User): void;
     hasUser(user: User): boolean;
-    userSay(user: User, message: string): void;
+    userSay(user: User, type: MessageType, message: Buffer): void;
 }
 //# sourceMappingURL=room.d.ts.map

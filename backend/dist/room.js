@@ -16,6 +16,9 @@ class Room {
         if (this.hasUser(user)) {
             throw new Error("User already in room");
         }
+        if (this.users.size >= 10) {
+            throw new Error("Room is full");
+        }
         this.users.set(user.getIndex(this), user);
     }
     removeUser(user) {
@@ -27,11 +30,15 @@ class Room {
     hasUser(user) {
         return this.users.has(user.getIndex(this));
     }
-    userSay(user, message) {
+    userSay(user, type, message) {
         if (!this.hasUser(user)) {
             throw new Error("User not in room");
         }
-        const payload = JSON.stringify({ user: user.name, message });
+        const payload = Buffer.concat([
+            Buffer.from(`{"user":"${user.name}","type":"${type}","message":"`),
+            message,
+            Buffer.from('"}'),
+        ]);
         for (const [, u] of this.users) {
             u.ws.send(payload);
         }

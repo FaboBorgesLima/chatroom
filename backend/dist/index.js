@@ -3,6 +3,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 const ws_1 = require("ws"); // Use require('ws').Server if not using "type": "module"
 const room_1 = require("./room");
 const user_1 = require("./user");
+const messageType_1 = require("./messageType");
 const server = new ws_1.WebSocketServer({ port: 8080 }); // Creates a WebSocket server on port 8080
 const rooms = new Map();
 server.on("connection", (conn, request) => {
@@ -28,12 +29,12 @@ server.on("connection", (conn, request) => {
         conn.close(1008, "Unable to join room");
         return;
     }
-    conn.on("open", (ws) => {
-        console.log(JSON.stringify({ roomId }));
-    });
+    conn.send(JSON.stringify({ roomId }));
+    room.userSay(user, messageType_1.MessageType.JOIN_ROOM, Buffer.from(`${user.name} has joined the room.`));
     conn.on("message", (message) => {
         try {
-            room.userSay(user, message);
+            console.log("Received message:", message);
+            room.userSay(user, messageType_1.MessageType.CHAT_MESSAGE, message);
         }
         catch (error) {
             console.error("Error handling message:", error);
@@ -41,6 +42,7 @@ server.on("connection", (conn, request) => {
     });
     conn.on("close", () => {
         try {
+            room.userSay(user, messageType_1.MessageType.LEAVE_ROOM, Buffer.from(`${user.name} has left the room.`));
             room.removeUser(user);
             if (room.users.size === 0) {
                 rooms.delete(room.id);

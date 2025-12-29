@@ -2,6 +2,7 @@ import { IncomingMessage } from "http";
 import { WebSocketServer, WebSocket } from "ws"; // Use require('ws').Server if not using "type": "module"
 import { Room } from "./room";
 import { User } from "./user";
+import { MessageType } from "./messageType";
 
 const server = new WebSocketServer({ port: 8080 }); // Creates a WebSocket server on port 8080
 const rooms: Map<string, Room> = new Map();
@@ -32,13 +33,18 @@ server.on("connection", (conn: WebSocket, request: IncomingMessage) => {
         return;
     }
 
-    conn.on("open", (ws: WebSocket) => {
-        console.log(JSON.stringify({ roomId }));
-    });
+    conn.send(JSON.stringify({ roomId }));
 
-    conn.on("message", (message: string) => {
+    room.userSay(
+        user,
+        MessageType.JOIN_ROOM,
+        Buffer.from(`${user.name} has joined the room.`)
+    );
+
+    conn.on("message", (message: Buffer) => {
         try {
-            room.userSay(user, message);
+            console.log("Received message:", message);
+            room.userSay(user, MessageType.CHAT_MESSAGE, message);
         } catch (error) {
             console.error("Error handling message:", error);
         }
@@ -46,6 +52,11 @@ server.on("connection", (conn: WebSocket, request: IncomingMessage) => {
 
     conn.on("close", () => {
         try {
+            room.userSay(
+                user,
+                MessageType.LEAVE_ROOM,
+                Buffer.from(`${user.name} has left the room.`)
+            );
             room.removeUser(user);
             if (room.users.size === 0) {
                 rooms.delete(room.id);
