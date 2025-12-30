@@ -33,8 +33,8 @@ onMounted(() => {
         router.push('/');
         return;
     }
-
-    const wsUrl = `ws://localhost:8080?userName=${encodeURIComponent(name.value)}${roomId.value ? `&roomId=${roomId.value}` : ''}`;
+    console.log(`Connecting to WebSocket server ${import.meta.env.VITE_BACKEND_URL}...`);
+    const wsUrl = `${import.meta.env.VITE_BACKEND_URL}?userName=${encodeURIComponent(name.value)}${roomId.value ? `&roomId=${roomId.value}` : ''}`;
     ws.value = new WebSocket(wsUrl);
 
     ws.value.addEventListener('open', () => {
@@ -104,7 +104,11 @@ const getInviteLink = (roomId: string) => {
 const copyInviteLink = (roomId: string) => {
     const inviteLink = getInviteLink(roomId);
     if (inviteLink) {
-        navigator.clipboard.writeText(inviteLink);
+        try {
+            navigator.clipboard.writeText(inviteLink);
+        } catch (err) {
+            console.error('Failed to copy invite link:', err);
+        }
     }
 };
 </script>

@@ -4,7 +4,7 @@ import { Room } from "./room";
 import { User } from "./user";
 import { MessageType } from "./messageType";
 
-const server = new WebSocketServer({ port: 8080 }); // Creates a WebSocket server on port 8080
+const server = new WebSocketServer({ host: "0.0.0.0", port: 8080 }); // Creates a WebSocket server on port 8080
 const rooms: Map<string, Room> = new Map();
 
 server.on("connection", (conn: WebSocket, request: IncomingMessage) => {
@@ -43,7 +43,6 @@ server.on("connection", (conn: WebSocket, request: IncomingMessage) => {
 
     conn.on("message", (message: Buffer) => {
         try {
-            console.log("Received message:", message);
             room.userSay(user, MessageType.CHAT_MESSAGE, message);
         } catch (error) {
             console.error("Error handling message:", error);
@@ -67,4 +66,6 @@ server.on("connection", (conn: WebSocket, request: IncomingMessage) => {
     });
 });
 
-console.log("WebSocket server is running on ws://localhost:8080");
+console.log(
+    `WebSocket server is running on ws://${server.options.host}:${server.options.port}`
+);
